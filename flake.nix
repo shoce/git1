@@ -13,7 +13,7 @@
           gituser = "git";
           gituid = "1000";
           gitgid = "1000";
-          githome = "/git1";
+          githome = "git1";
           gitrepos = "git1";
           dimagename = "git1";
           
@@ -22,7 +22,7 @@
           
           pkgsshdconfig = pkgs.writeText "sshd_config" ''
             Port 22
-            HostKey ${githome}/.hostkeys/ssh_host_ed25519_key
+            HostKey /${githome}/.hostkeys/ssh_host_ed25519_key
             #LogLevel ERROR
             PidFile none
             AllowUsers ${gituser}
@@ -56,25 +56,25 @@
               echo "/etc/group [-" ; cat "/etc/group" || true ; echo "-]" ; 
               echo "/etc/shadow [-" ; cat "/etc/shadow" || true ; echo "-]" ; 
               
-              mkdir -p "${githome}/.hostkeys"
-              chmod 700 "${githome}/.hostkeys"
-              if ! test -f "${githome}/.hostkeys/ssh_host_ed25519_key" ; then
+              mkdir -p "/${githome}/.hostkeys"
+              chmod 700 "/${githome}/.hostkeys"
+              if ! test -f "/${githome}/.hostkeys/ssh_host_ed25519_key" ; then
                   ssh-keygen \
                       -q \
                       -t "ed25519" \
                       -N "" \
                       -C "${gituser}" \
-                      -f "${githome}/.hostkeys/ssh_host_ed25519_key"
+                      -f "/${githome}/.hostkeys/ssh_host_ed25519_key"
               fi
-              chmod 600 "${githome}/.hostkeys/ssh_host_ed25519_key"
-              for fpath in ${githome}/.hostkeys/* ; do
+              chmod 600 "/${githome}/.hostkeys/ssh_host_ed25519_key"
+              for fpath in /${githome}/.hostkeys/* ; do
                   echo "$fpath [-" ; cat "$fpath" || true ; echo "-]" ; 
               done
               
-              mkdir -p "${githome}/.ssh"
-              chmod 700 "${githome}/.ssh"
+              mkdir -p "/${githome}/.ssh"
+              chmod 700 "/${githome}/.ssh"
               
-              AuthKeysPath="${githome}/.ssh/authorized_keys"
+              AuthKeysPath="/${githome}/.ssh/authorized_keys"
               touch "$AuthKeysPath"
               printf '%s\n' "''${SshAuthorizedKeys:-}" | while IFS= read -r key; do
                   test -n "$key" || continue
@@ -85,17 +85,17 @@
               chmod 600 "$AuthKeysPath"
               echo "$AuthKeysPath [-" ; cat "$AuthKeysPath" ; echo "-]" ;
               
-              mkdir -p "${githome}/git-shell-commands"
-              chmod 700 "${githome}/git-shell-commands"
-              touch "${githome}/git-shell-commands/hub"
-              chmod 755 "${githome}/git-shell-commands/hub"
+              mkdir -p "/${githome}/git-shell-commands"
+              chmod 700 "/${githome}/git-shell-commands"
+              touch "/${githome}/git-shell-commands/hub"
+              chmod 755 "/${githome}/git-shell-commands/hub"
               
-              chown -R "${gituid}:${gitgid}" "${githome}"
+              chown -R "${gituid}:${gitgid}" "/${githome}"
               
               GitHttpSslVerify="''${GitHttpSslVerify:-}"
               
               for repo in $GitRepos ; do
-                  repodir="${githome}/$repo.git/"
+                  repodir="/${githome}/$repo.git/"
                   echo "[$repodir]"
                   if ! test -d "$repodir" ; then
                       echo "[$repodir] creating repo"
@@ -127,7 +127,7 @@
             mkdir -p $out/etc
             cat > $out/etc/passwd <<EOF
             root:x:0:0:root:/root:/bin/false
-            ${gituser}:*:${gituid}:${gitgid}:${gituser}:${githome}:${pkggit}/bin/git-shell
+            ${gituser}:*:${gituid}:${gitgid}:${gituser}:/${githome}:${pkggit}/bin/git-shell
             sshd:x:74:74:sshd privsep:/var/empty:/bin/false
             EOF
             cat > $out/etc/group <<EOF
@@ -164,7 +164,7 @@
             ];
 
             extraCommands = ''
-              mkdir -p var/empty ${builtins.substring 1 (builtins.stringLength githome) githome} tmp
+              mkdir -p var/empty ${githome} tmp
             '';
 
             config = {
