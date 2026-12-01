@@ -2,6 +2,5 @@ apiVersion: "v2"
 name: "helm.git1"
 description: "git1 helm chart"
 type: "application"
-version: "__VERSION__"
-
+version: "0.0.0-version"
 

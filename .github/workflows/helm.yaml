@@ -17,17 +17,43 @@ on:
       - ".github/workflows/helm.yaml"
 
 jobs:
-  build-push:
-    runs-on: "ubuntu-latest"
-    steps:
 
-      - uses: "shoce/action-version@v1"
+  imageversion:
+    
+    runs-on: "ubuntu-24.04"
+    env:
+      GITBRANCH: "${{ github.head_ref || github.ref_name }}"
+    outputs:
+      IMAGE: "${{steps.output.outputs.IMAGE}}"
+      VERSION: "${{steps.output.outputs.VERSION}}"
+    steps:
+      - id: "image"
+        run: |
+          IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}
+          test ${GITBRANCH} == main || IMAGE=${IMAGE}/${GITBRANCH}
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_ENV"
+      - id: "version"
+        uses: "shoce/action-version@v1"
+      - id: "output"
+        run: |
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_OUTPUT"
+          echo "VERSION=${VERSION}" >> "$GITHUB_OUTPUT"
+  
+  build-push:
+    
+    needs: "imageversion"
+    
+    runs-on: "ubuntu-latest"
+    env:
+      IMAGE: "${{needs.imageversion.outputs.IMAGE}}"
+      VERSION: "${{needs.imageversion.outputs.VERSION}}"
+    steps:
 
       - uses: "shoce/action-checkout@v1"
 
       - name: "chart version"
         run: |
-          sed -i -e "s/__VERSION__/$VERSION/g" helm/Chart.yaml
+          sed -i -e "s/0.0.0-version/$VERSION/g" helm/Chart.yaml
           cat helm/Chart.yaml
           HELM_CHART_NAME=$( yq .name helm/Chart.yaml )
           echo "HELM_CHART_NAME=$HELM_CHART_NAME" >> $GITHUB_ENV
@@ -35,7 +61,7 @@ jobs:
       - uses: "bsord/helm-push@v4"
         with:
           useOCIRegistry: true
-          registry-url:  "oci://ghcr.io/${{ github.repository }}"
+          registry-url:  "${{needs.imageversion.outputs.IMAGE}}"
           username: "${{ github.repository_owner }}"
           access-token: "${{ secrets.GITHUB_TOKEN }}"
           force: true
