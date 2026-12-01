@@ -16,6 +16,9 @@ on:
       - "helm/**"
       - ".github/workflows/helm.yaml"
 
+env:
+  REGISTRY: "ghcr.io"
+
 jobs:
 
   imageversion:
