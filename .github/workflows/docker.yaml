@@ -21,13 +21,17 @@ jobs:
   imageversion:
   
     runs-on: "ubuntu-24.04"
+    env:
+      GITBRANCH: "${{ github.head_ref || github.ref_name }}"
     outputs:
       IMAGE: "${{steps.output.outputs.IMAGE}}"
       VERSION: "${{steps.output.outputs.VERSION}}"
     steps:
       - id: "image"
         run: |
-          echo "IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
+          IMAGE=${REGISTRY}/${GITHUB_REPOSITORY,,}
+          test ${GITBRANCH} == main || IMAGE=${IMAGE}/${GITBRANCH}
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_ENV"
       - id: "version"
         uses: "shoce/action-version@v1"
       - id: "output"
