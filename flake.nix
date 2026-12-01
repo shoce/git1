@@ -135,11 +135,19 @@
             ${gituser}:x:${gitgid}:
             sshd:x:74:
             EOF
+          '';
+
+          pkggitshell = pkgs.runCommand "gitshell" { } ''
+            mkdir -p "${githome}/git-shell-commands/"
+            chmod 700 "${githome}/git-shell-commands/"
             cat > "${githome}/git-shell-commands/hub" <<EOF
             #!/bin/sh
             echo "${githome}/"
+            cd "${githome}/"
             ls "${githome}/"
+            du -sk * | sort -n
             EOF
+            chmod 700 "${githome}/git-shell-commands/hub"
           '';
           
         in {
@@ -150,8 +158,8 @@
             contents = [
               (pkgs.buildEnv {
                 name = "root";
-                paths = [ pkggit pkgs.openssh pkgs.coreutils pkgetc ];
-                pathsToLink = [ "/bin" "/etc" ];
+                paths = [ pkggit pkgs.openssh pkgs.coreutils pkgetc pkggitshell];
+                pathsToLink = [ "/bin" "/etc" "/root" ];
               })
             ];
 
