@@ -56,7 +56,8 @@
               echo "/etc/group [-" ; cat "/etc/group" || true ; echo "-]" ; 
               echo "/etc/shadow [-" ; cat "/etc/shadow" || true ; echo "-]" ; 
               
-              mkdir -p "${githome}/.ssh" "${githome}/.hostkeys"
+              mkdir -p "${githome}/.hostkeys"
+              chmod 700 "${githome}/.hostkeys"
               if ! test -f "${githome}/.hostkeys/ssh_host_ed25519_key" ; then
                   ssh-keygen \
                       -q \
@@ -65,9 +66,13 @@
                       -C "${gituser}" \
                       -f "${githome}/.hostkeys/ssh_host_ed25519_key"
               fi
+              chmod 600 "${githome}/.hostkeys/ssh_host_ed25519_key"
               for fpath in ${githome}/.hostkeys/* ; do
                   echo "$fpath [-" ; cat "$fpath" || true ; echo "-]" ; 
               done
+              
+              mkdir -p "${githome}/.ssh"
+              chmod 700 "${githome}/.ssh"
               
               AuthKeysPath="${githome}/.ssh/authorized_keys"
               touch "$AuthKeysPath"
@@ -77,13 +82,15 @@
                       printf '%s\n' "$key" >> "$AuthKeysPath"
                   fi
               done
+              chmod 600 "$AuthKeysPath"
               echo "$AuthKeysPath [-" ; cat "$AuthKeysPath" ; echo "-]" ;
               
+              mkdir -p "${githome}/git-shell-commands"
+              chmod 700 "${githome}/git-shell-commands"
+              touch "${githome}/git-shell-commands/hub"
+              chmod 755 "${githome}/git-shell-commands/hub"
+              
               chown -R "${gituid}:${gitgid}" "${githome}"
-              chmod 700 "${githome}/.ssh"
-              chmod 600 \
-                  "${githome}/.ssh/authorized_keys" \
-                  "${githome}/.hostkeys/ssh_host_ed25519_key"
               
               GitHttpSslVerify="''${GitHttpSslVerify:-}"
               
@@ -127,6 +134,11 @@
             root:x:0:
             ${gituser}:x:${gitgid}:
             sshd:x:74:
+            EOF
+            cat > "${githome}/git-shell-commands/hub" <<EOF
+            #!/bin/sh
+            echo "${githome}/"
+            ls "${githome}/"
             EOF
           '';
           
