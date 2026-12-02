@@ -86,8 +86,9 @@ spec:
             - name: "ssh"
               containerPort: 22
               protocol: "TCP"
-              {{- if gt (default 0 $.Values.HostPort) 0 }}
-              hostPort: {{$.Values.HostPort}}
+              {{- if $.Values.HostPort }}
+              {{- $hostport := int ($.Values.HostPort) }}
+              hostPort: {{$hostport}}
               {{- end}}
               
           env:
