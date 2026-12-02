@@ -159,7 +159,7 @@
               (pkgs.buildEnv {
                 name = "root";
                 paths = [ pkggit pkgs.openssh pkgs.coreutils pkgetc pkggitshell];
-                pathsToLink = [ "/bin" "/etc" "/root" ];
+                pathsToLink = [ "/bin" "/etc" "/${githome}" ];
               })
             ];
 
