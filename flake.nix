@@ -125,13 +125,13 @@
           };
           
           pkgetc = pkgs.runCommand "etc" { } ''
-            mkdir -p ${out}/etc
-            cat > ${out}/etc/passwd <<EOF
+            mkdir -p $out/etc
+            cat > $out/etc/passwd <<EOF
             root:x:0:0:root:/root:/bin/false
             ${gituser}:*:${gituid}:${gitgid}:${gituser}:/${githome}:${pkggit}/bin/git-shell
             sshd:x:74:74:sshd privsep:/var/empty:/bin/false
             EOF
-            cat > ${out}/etc/group <<EOF
+            cat > $out/etc/group <<EOF
             root:x:0:
             ${gituser}:x:${gitgid}:
             sshd:x:74:
@@ -139,17 +139,17 @@
           '';
           
           pkggitshell = pkgs.runCommand "gitshell" { } ''
-            gsdir="${out}/${githome}/git-shell-commands"
-            mkdir -p "${gsdir}"
-            chmod 700 "${gsdir}"
-            cat > "${gsdir}/hub" <<EOF
+            gsdir="$out/${githome}/git-shell-commands"
+            mkdir -p "$gsdir"
+            chmod 700 "$gsdir"
+            cat > "$gsdir/hub" <<EOF
             #!/bin/sh
             echo "/${githome}/"
             cd "/${githome}/"
             ls "/${githome}/"
             du -sk * | sort -n
             EOF
-            chmod 700 "${out}/${gsdir}/hub"
+            chmod 700 "$out/$gsdir/hub"
           '';
           
         in {
