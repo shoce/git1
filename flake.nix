@@ -8,8 +8,8 @@
       
     in {
     
-      packages = forAll (system:
-        let
+      packages = forAll (system: let
+          
           gituser = "git";
           gituid = "1000";
           gitgid = "1000";
@@ -18,6 +18,7 @@
           dimagename = "git1";
           
           pkgs = nixpkgs.legacyPackages.${system};
+          
           pkggit = pkgs.gitMinimal;
           
           pkgsshdconfig = pkgs.writeText "sshd_config" ''
@@ -122,32 +123,33 @@
               
             '';
           };
-
+          
           pkgetc = pkgs.runCommand "etc" { } ''
-            mkdir -p $out/etc
-            cat > $out/etc/passwd <<EOF
+            mkdir -p ${out}/etc
+            cat > ${out}/etc/passwd <<EOF
             root:x:0:0:root:/root:/bin/false
             ${gituser}:*:${gituid}:${gitgid}:${gituser}:/${githome}:${pkggit}/bin/git-shell
             sshd:x:74:74:sshd privsep:/var/empty:/bin/false
             EOF
-            cat > $out/etc/group <<EOF
+            cat > ${out}/etc/group <<EOF
             root:x:0:
             ${gituser}:x:${gitgid}:
             sshd:x:74:
             EOF
           '';
-
+          
           pkggitshell = pkgs.runCommand "gitshell" { } ''
-            mkdir -p "${githome}/git-shell-commands/"
-            chmod 700 "${githome}/git-shell-commands/"
-            cat > "${githome}/git-shell-commands/hub" <<EOF
+            gsdir="${out}/${githome}/git-shell-commands"
+            mkdir -p "${gsdir}"
+            chmod 700 "${gsdir}"
+            cat > "${gsdir}/hub" <<EOF
             #!/bin/sh
-            echo "${githome}/"
-            cd "${githome}/"
-            ls "${githome}/"
+            echo "/${githome}/"
+            cd "/${githome}/"
+            ls "/${githome}/"
             du -sk * | sort -n
             EOF
-            chmod 700 "${githome}/git-shell-commands/hub"
+            chmod 700 "${out}/${gsdir}/hub"
           '';
           
         in {
