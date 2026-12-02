@@ -120,9 +120,13 @@ spec:
           
       volumes:
         - name: "git1"
+        {{- if $.Values.HostPath }}
           hostPath:
             path: "{{$.Values.HostPath}}"
             type: "DirectoryOrCreate"
+        {{- else }}
+          emptyDir: {}
+        {{end}}
       
       {{- with $.Values.NodeSelector }}
       nodeSelector:
