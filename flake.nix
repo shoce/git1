@@ -149,7 +149,7 @@
             ls "/${githome}/"
             du -sk * | sort -n
             EOF
-            chmod 700 "$out/$gsdir/hub"
+            chmod 700 "$gsdir/hub"
           '';
           
         in {
